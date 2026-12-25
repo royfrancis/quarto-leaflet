@@ -106,8 +106,12 @@ function M.from_meta(mm)
   if mm.tile and type(mm.tile) == "table" then
     cfg.tile = {}
     for k, v in pairs(mm.tile) do
-      local s = meta.to_str(v)
-      cfg.tile[k] = tonumber(s) or s
+      local b = meta.to_bool(v)
+      if b ~= nil then
+        cfg.tile[k] = b
+      else
+        cfg.tile[k] = meta.to_num(v) or meta.to_str(v)
+      end
     end
   end
 
