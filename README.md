@@ -1,12 +1,22 @@
-# leaflet ![build](https://github.com/royfrancis/quarto-leaflet/workflows/deploy/badge.svg) ![status: experimental](https://github.com/GIScience/badges/raw/master/status/experimental.svg)
+# quarto-leaflet [![deploy](https://github.com/royfrancis/quarto-leaflet/actions/workflows/main.yml/badge.svg)](https://github.com/royfrancis/quarto-leaflet/actions/workflows/main.yml)
 
-A Quarto shortcode extension to embed interactive [Leaflet](https://leafletjs.com/) maps in **HTML** and **revealjs** formats.
+A Quarto extension to add interactive Leaflet maps to HTML and RevealJS documents
 
-:warning: This does not support all leaflet features. It is intended for simple maps with markers and custom tiles.
+![](preview.webp)
+
+## Features
+
+- Interactive maps with OpenStreetMap or custom tiles
+- Markers with popups, tooltips and custom icons
+- Font Awesome and image icons
+- Markers from YAML metadata, inline JSON or text files
+- Configuration in YAML metadata or inline shortcode arguments
+- Leaflet map and tile options passed straight through
 
 ## Install
 
-Requires Quarto >= 1.4.0. In your project root:
+- Requires Quarto >= 1.4.0
+- In the root of the Quarto project, run in the terminal:
 
 ```bash
 quarto add royfrancis/quarto-leaflet
@@ -68,7 +78,7 @@ Inline markers are passed as JSON using `lat` and `lon`:
 
 If `center` is omitted and markers are provided, the extension derives the
 center automatically as the midpoint of the bounding box of all marker
-coordinates. This is unbiased with respect to point density — a dense cluster
+coordinates. This is unbiased with respect to point density: a dense cluster
 has no more influence on the center than a single isolated point. If `zoom` is
 omitted, it defaults to `13`.
 
@@ -110,7 +120,7 @@ leaflet:
 
 The file must include coordinate columns (`lat` + `lon`).
 
-### Passthrough options
+### Leaflet options
 
 Any [Leaflet Map option](https://leafletjs.com/reference.html#map-option) can be passed directly:
 
@@ -132,14 +142,16 @@ leaflet:
     center: [35.68, 139.65]
     zoom: 11
     tile:
-      url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-      attribution: "&copy; OpenStreetMap &copy; CARTO"
-      maxZoom: 20
+      url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      attribution: "Tiles &copy; Esri"
+      maxZoom: 16
 ```
 
-## Parameters reference
+For more examples, see the [documentation](https://royfrancis.github.io/quarto-leaflet/usage.html) and the [playground](https://royfrancis.github.io/quarto-leaflet/playground.html).
 
-### Extension-specific parameters
+## Options
+
+### Extension options
 
 These are handled by the shortcode itself and are not passed to Leaflet:
 
@@ -150,17 +162,17 @@ These are handled by the shortcode itself and are not passed to Leaflet:
 | `height` | `"400px"` | CSS height of the map container |
 | `width` | `"100%"` | CSS width of the map container |
 | `markers` | `[]` | Array of marker objects (see syntax below) |
-| `markers-file` | — | Path to a delimited text file with `lat` and `lon` columns |
+| `markers-file` | none | Path to a delimited text file with `lat` and `lon` columns |
 | `markers-sep` | auto | Field separator for `markers-file`; defaults to `,` for `.csv`, `\t` otherwise |
 | `tile` | *(OSM)* | Tile layer sub-object (see syntax below) |
 
-### Passthrough Leaflet options
+### Leaflet options passed through
 
 The shortcode handles a small set of extension-specific parameters itself, then forwards supported Leaflet options into `L.map(...)` and `L.tileLayer(...)`.
 
-Pass-through values are serialized from Quarto metadata or inline shortcode args, so scalar and boolean options are supported reliably. Structured values and callbacks from the Leaflet docs are not supported directly here. In practice, that means options such as `crs`, `layers`, `maxBounds`, `renderer`, tile `bounds`, function callbacks, or point/object forms of options like `tileSize` are outside the shortcode's current pass-through support.
+Scalar and boolean options are supported. See [Limitations](#limitations) for the options that are not.
 
-#### Top-level pass-through to `L.map()`
+#### Map options (`L.map()`)
 
 Use these at the top level beside shortcode parameters such as `center`, `zoom`, `height`, `markers`, and `tile`.
 
@@ -199,7 +211,7 @@ Use these at the top level beside shortcode parameters such as `center`, `zoom`,
 | `transform3DLimit` | number | Maximum CSS translation before Leaflet resets transforms. |
 | `preferCanvas` | boolean | Prefer the Canvas renderer for vector layers. |
 
-#### Nested pass-through to `L.tileLayer()`
+#### Tile options (`L.tileLayer()`)
 
 Use these inside the shortcode-handled `tile:` sub-object.
 
@@ -232,21 +244,31 @@ Use these inside the shortcode-handled `tile:` sub-object.
 
 Any additional scalar tile template variables are also forwarded. For example, if your `tile.url` contains `{foo}`, then `tile.foo: "bar"` will be passed through to Leaflet.
 
-### Marker sub-parameters
+### Marker options
 
 | Parameter | Default | Description |
 |---|---|---|
 | `lat` | *(required)* | Latitude of the marker |
 | `lon` | *(required)* | Longitude of the marker |
-| `popup` | — | HTML content shown in a popup |
-| `tooltip` | — | Text shown as a tooltip |
+| `popup` | none | HTML content shown in a popup |
+| `tooltip` | none | Text shown as a tooltip |
 | `icon` | *(default marker)* | [Font Awesome v6 class](https://fontawesome.com/v6/search), or sub-object `{url, size, anchor}` for a custom image |
-| `icon-color` | `"currentColor"` | Colour of the location-pin background icon behind icon-font markers; the glyph itself is rendered in white |
+| `icon-color` | `"currentColor"` | Color of the location-pin background icon behind icon-font markers; the glyph itself is rendered in white |
 | `icon-size` | `14` | Base size in pixels for icon-font markers; scales both the white glyph and its location-pin background |
 | `icon-anchor` | *(auto)* | `[x, y]` pixel anchor override |
 
-For examples, see the [usage guide](https://royfrancis.github.io/quarto-leaflet/usage.html).
+## Limitations
+
+- Not all Leaflet features are supported. The extension is intended for simple maps with markers and custom tiles.
+- Structured values and callbacks can't be passed through. This includes `crs`, `layers`, `maxBounds`, `renderer`, tile `bounds`, function callbacks, and point or object forms of options such as `tileSize`.
+
+## Acknowledgements
+
+- [Leaflet](https://leafletjs.com/) for the map library
+- [OpenStreetMap](https://www.openstreetmap.org/copyright) for the map data and default tiles
+- [Font Awesome](https://fontawesome.com/) for the marker icons
+- [Quarto](https://quarto.org/) for the publishing framework
 
 ---
 
-2026 • Roy Francis
+2027 • Roy Francis
