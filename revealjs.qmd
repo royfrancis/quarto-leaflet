@@ -1,7 +1,5 @@
 ---
-title: "Leaflet RevealJS Demo"
-author: "Roy Francis"
-date: last-modified
+title: Presentation
 leaflet:
   map-basic:
     center: [51.505, -0.09]

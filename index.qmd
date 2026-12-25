@@ -1,6 +1,6 @@
 ---
-title: Leaflet
-subtitle: A quarto shortcode extension to add interactive Leaflet maps
+title: quarto-leaflet
+subtitle: Add interactive maps to Quarto documents
 leaflet:
   demo:
     center: [48.8584, 2.2945]
@@ -11,30 +11,49 @@ leaflet:
         lon: 2.2945
         popup: "<b>Eiffel Tower</b>"
         tooltip: "Eiffel Tower"
-format:
-  html:
-    title-block-banner: true
 ---
-
-A Quarto shortcode extension to embed interactive [Leaflet](https://leafletjs.com/) maps in **HTML** and **revealjs** formats.
 
 {{< leaflet demo >}}
 
 ## Features
 
-- 🗺️ Interactive maps with OpenStreetMap tiles (or any custom tile provider)
-- 📍 Markers with popups, tooltips, and custom icons
-- 🎨 Font Awesome and custom image icon support for markers
-- 🔧 Arbitrary Leaflet options passthrough — any `L.map()` option just works
-- 📝 Two input modes: YAML metadata or inline shortcode arguments
+- Interactive maps with OpenStreetMap or custom tiles
+- Markers with popups, tooltips and custom icons
+- Font Awesome and image icons
+- Markers from YAML metadata, inline JSON or text files
+- Configuration in YAML metadata or inline shortcode arguments
+- Leaflet map and tile options passed straight through
 
 ## Install
 
 - Requires Quarto >= 1.4.0
-- In the root of the quarto project, run in terminal:
+- In the root of the Quarto project, run in the terminal:
 
-  ```bash
-  quarto add royfrancis/quarto-leaflet
-  ```
+```bash
+quarto add royfrancis/quarto-leaflet
+```
 
-This will install the extension under the `_extensions` subdirectory. See the [Usage](usage.html) page for details. See the repo [README](https://github.com/royfrancis/quarto-leaflet) for full list of arguments.
+This installs the extension in the `_extensions` folder.
+
+## Usage
+
+Define a map in the document YAML, then place it anywhere with the shortcode. This is the map at the top of this page:
+
+````markdown
+---
+leaflet:
+  demo:
+    center: [48.8584, 2.2945]
+    zoom: 13
+    height: "400px"
+    markers:
+      - lat: 48.8584
+        lon: 2.2945
+        popup: "<b>Eiffel Tower</b>"
+        tooltip: "Eiffel Tower"
+---
+
+{{{< leaflet demo >}}}
+````
+
+See [Usage](usage.qmd) for examples, try the options in the [Playground](playground.qmd), and see the [README](https://github.com/royfrancis/quarto-leaflet#options) for all options.

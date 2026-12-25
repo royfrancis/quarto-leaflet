@@ -1,6 +1,5 @@
 ---
 title: Usage
-subtitle: How to use the Leaflet shortcode extension
 leaflet:
   map-basic:
     center: [51.505, -0.09]
@@ -88,10 +87,9 @@ leaflet:
     scrollWheelZoom: false
     dragging: true
     tile:
-      url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-      attribution: "&copy; OpenStreetMap contributors &copy; CARTO"
-      subdomains: "abcd"
-      maxZoom: 20
+      url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      attribution: "Tiles &copy; Esri"
+      maxZoom: 16
     markers:
       - lat: 40.7128
         lon: -74.006
@@ -107,13 +105,13 @@ leaflet:
       url: "https://sgx.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web/default/WEBMERCATOR/{z}/{y}/{x}.png"
       attribution: "Map data: &copy; <a href=\"https://www.govdata.de/dl-de/by-2-0\">dl-de/by-2-0</a>"
       maxZoom: 16
-  map-tile-cartodb:
+  map-tile-imagery:
     center: [40.7128, -74.006]
     zoom: 11
     height: "400px"
     tile:
-      url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-      attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors &copy; <a href=\"https://carto.com/attributions\">CARTO</a>"
+      url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+      attribution: "Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community"
       maxZoom: 16
 format:
   html: 
@@ -125,13 +123,13 @@ format:
 
 The `leaflet` shortcode embeds interactive Leaflet maps into Quarto documents. It supports two input modes:
 
-1. **YAML metadata** — define map configuration in the document frontmatter and reference by label
-2. **Inline shortcode arguments** — pass parameters directly in the shortcode
+1. **YAML metadata**: define map configuration in the document frontmatter and reference by label
+2. **Inline shortcode arguments**: pass parameters directly in the shortcode
 
 `center` can be omitted when marker coordinates are available. In that case,
 the center is computed as the midpoint of the bounding box of all marker
 coordinates (i.e. the midpoint between the extreme latitudes and the extreme
-longitudes). This is unbiased with respect to point density — a dense cluster
+longitudes). This is unbiased with respect to point density: a dense cluster
 has no more influence than a single isolated point. If `zoom` is omitted or
 cannot be parsed, the shortcode uses `13`.
 
@@ -424,25 +422,25 @@ leaflet:
 
 {{< leaflet map-tile-topplus >}}
 
-### CartoDB Voyager
+### Esri World Imagery
 
 ```yaml
 ---
 leaflet:
-  map-tile-cartodb:
+  map-tile-imagery:
     center: [40.7128, -74.006]
     zoom: 11
     height: "400px"
     tile:
-      url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-      attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors &copy; <a href=\"https://carto.com/attributions\">CARTO</a>"
+      url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+      attribution: "Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community"
       maxZoom: 16
 ---
 
-{{{< leaflet map-tile-cartodb >}}}
+{{{< leaflet map-tile-imagery >}}}
 ```
 
-{{< leaflet map-tile-cartodb >}}
+{{< leaflet map-tile-imagery >}}
 
 ### ESRI World Topo Map
 
