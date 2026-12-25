@@ -3,41 +3,39 @@ project:
   output-dir: docs
 
 website:
-  title: "Leaflet"
+  title: quarto-leaflet
   site-url: "https://royfrancis.github.io/quarto-leaflet/"
-  description: "A quarto extension to add interactive Leaflet maps"
+  description: "A Quarto extension to add interactive Leaflet maps to HTML and RevealJS documents"
   navbar:
-    left:
-      - text: "Home"
-        href: "index.html"
-        aria-label: "Home"
-      - text: "Usage"
-        href: "usage.html"
-        aria-label: "Usage"
-      - text: "Presentation"
-        href: "revealjs.html"
-        aria-label: "RevealJS Presentation"
-      - text: "Test"
-        href: "test.html"
-        aria-label: "Test"
-      - text: "Versions"
-        href: "changelog.html"
-        aria-label: "Change log"
     right:
+      - href: index.qmd
+        text: Home
+        aria-label: Home
+      - href: usage.qmd
+        text: Usage
+        aria-label: Usage
+      - href: revealjs.qmd
+        text: Presentation
+        aria-label: Presentation
+      - href: playground.qmd
+        text: Playground
+        aria-label: Playground
+      - text: Test
+        aria-label: Test
+        menu:
+          - href: test-inline.qmd
+            text: "Test Inline"
+            aria-label: "Test Inline"
+          - href: test-yaml.qmd
+            text: "Test YAML"
+            aria-label: "Test YAML"
+      - href: changelog.md
+        text: Versions
+        aria-label: Versions
       - icon: github
-        aria-label: "GitHub"
+        aria-label: GitHub
         href: https://github.com/royfrancis/quarto-leaflet
   page-footer:
     border: false
-    left: "{{< meta current_year >}} Roy Francis • [MIT License](https://choosealicense.com/licenses/mit/)"
-    right: "Published with [Quarto](https://quarto.org/) v{{< meta quarto_version >}}"
-
-format:
-  html:
-    theme: pulse
-    toc: true
-    toc-depth: 3
-    title-block-banner: true
-
-filters:
-  - custom.lua
+    left: "{{< current_year >}} Roy Francis • [MIT License](https://choosealicense.com/licenses/mit/)"
+    right: "Published with [Quarto](https://quarto.org/) {{< version >}}"

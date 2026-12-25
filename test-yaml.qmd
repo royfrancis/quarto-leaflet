@@ -1,6 +1,5 @@
 ---
-title: "Test Page"
-subtitle: "Testing leaflet shortcode inputs and error-handling behaviour"
+title: Test YAML
 leaflet:
   # ── Valid maps ──────────────────────────────────────────────────────────────
 
@@ -480,16 +479,15 @@ leaflet:
         lon: -0.07
         popup: "Default blue marker alongside custom icon"
 
-  # Custom tile layer (CartoDB dark_all)
+  # Custom tile layer (Esri dark)
   t-tile-dark:
     center: [40.7128, -74.006]
     zoom: 11
     height: "380px"
     tile:
-      url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-      attribution: "&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors &copy; CARTO"
-      subdomains: "abcd"
-      maxZoom: 20
+      url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      attribution: "Tiles &copy; Esri"
+      maxZoom: 16
     markers:
       - lat: 40.7128
         lon: -74.006
@@ -498,15 +496,14 @@ leaflet:
         icon-color: "#ff6b6b"
         icon-size: 20
 
-  # Custom tile layer (CartoDB Voyager)
-  t-tile-voyager:
+  # Custom tile layer (Esri imagery)
+  t-tile-imagery:
     center: [35.68, 139.69]
     zoom: 12
     height: "340px"
     tile:
-      url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-      attribution: "&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors &copy; CARTO"
-      subdomains: "abcd"
+      url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+      attribution: "Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community"
       maxZoom: 19
 
   # Passthrough Leaflet L.map() options
@@ -599,41 +596,35 @@ leaflet:
     zoom: 2
     height: "300px"
     markers:
-      - popup: "No position key — silently skipped"
+      - popup: "No position key, silently skipped"
       - lat: 51.5
         lon: -0.1
-        popup: "Valid marker — should appear"
+        popup: "Valid marker, should appear"
       - position: "not-a-list"          # scalar string, not [lat, lon]
-        popup: "Invalid position type — silently skipped"
+        popup: "Invalid position type, silently skipped"
       - position: [200.0, 400.0]        # out-of-range coords (Leaflet JS handles)
-        popup: "Out-of-range coords — Leaflet handles gracefully"
+        popup: "Out-of-range coords, Leaflet handles gracefully"
       - lat: 0.0
         lon: 0.0
         popup: "Valid marker at origin"
 
-  # tile sub-key provided as a boolean (not a sub-table) — ignored safely
+  # tile sub-key provided as a boolean (not a sub-table), ignored safely
   t-tile-bool:
     center: [51.505, -0.09]
     zoom: 12
     height: "300px"
     tile: true                          # invalid type: should fall back to default OSM tile
-
 format:
   html:
     code-overflow: wrap
     number-sections: true
 ---
 
-This page exercises various arguments and features of the `leaflet` shortcode extension, including a suite of error cases.
-For error cases the extension must **never crash** — it must either render a visible error message or silently skip the bad input and continue rendering.
+Tests for maps that are defined in the YAML metadata.
 
-::: {.callout-note}
-All tests are run in the HTML output format.
-:::
+## Maps
 
-## YAML-based maps
-
-### Minimal — center only
+### Minimal: center only
 
 Default height (`400px`) is used when `height` is omitted.
 
@@ -649,7 +640,7 @@ leaflet:
 
 {{< leaflet t-minimal >}}
 
-### Basic — center, zoom, height
+### Basic: center, zoom, height
 
 ```yaml
 leaflet:
@@ -665,16 +656,16 @@ leaflet:
 
 {{< leaflet t-basic >}}
 
-### Markers — all popup/tooltip combinations
+### Markers: all popup/tooltip combinations
 
 Tests four markers:
 
 | Marker | popup | tooltip |
 |--------|-------|---------|
 | Stockholm | ✓ | ✓ |
-| Djurgården | — | ✓ |
-| Södermalm | ✓ | — |
-| Unnamed point | — | — |
+| Djurgården | | ✓ |
+| Södermalm | ✓ | |
+| Unnamed point | | |
 
 {{< leaflet t-markers >}}
 
@@ -735,7 +726,7 @@ leaflet:
 
 {{< leaflet t-markers-pipe-txt >}}
 
-### Icon markers — Font Awesome
+### Icon markers: Font Awesome
 
 Tests `icon`, `icon-color`, `icon-size`, and `icon-anchor`.
 
@@ -860,9 +851,9 @@ leaflet:
 
 {{< leaflet t-image-icon >}}
 
-### Custom tile layer — CartoDB dark
+### Custom tile layer: Esri dark
 
-Tests the `tile` sub-object with `url`, `attribution`, `subdomains`, and `maxZoom`.
+Tests the `tile` sub-object with `url`, `attribution` and `maxZoom`.
 
 ```yaml
 leaflet:
@@ -871,10 +862,9 @@ leaflet:
     zoom: 11
     height: "380px"
     tile:
-      url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-      attribution: "&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors &copy; CARTO"
-      subdomains: "abcd"
-      maxZoom: 20
+      url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      attribution: "Tiles &copy; Esri"
+      maxZoom: 16
     markers:
       - lat: 40.7128
         lon: -74.006
@@ -886,22 +876,21 @@ leaflet:
 
 {{< leaflet t-tile-dark >}}
 
-### Custom tile layer — CartoDB Voyager
+### Custom tile layer: Esri imagery
 
 ```yaml
 leaflet:
-  t-tile-voyager:
+  t-tile-imagery:
     center: [35.68, 139.69]
     zoom: 12
     height: "340px"
     tile:
-      url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-      attribution: "&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors &copy; CARTO"
-      subdomains: "abcd"
+      url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+      attribution: "Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community"
       maxZoom: 19
 ```
 
-{{< leaflet t-tile-voyager >}}
+{{< leaflet t-tile-imagery >}}
 
 ### Passthrough Leaflet options
 
@@ -926,7 +915,7 @@ leaflet:
 
 {{< leaflet t-passthrough >}}
 
-### Passthrough Leaflet options — full map option set
+### Passthrough Leaflet options: full map option set
 
 Exercises the remaining top-level `L.map()` options listed in README,
 including mixed-type options like `doubleClickZoom`, `scrollWheelZoom`, and
@@ -974,7 +963,7 @@ leaflet:
 
 {{< leaflet t-passthrough-all >}}
 
-### Custom tile layer — all listed tile options
+### Custom tile layer: all listed tile options
 
 Exercises all listed `tile` sub-options from README in a single map config.
 
@@ -1013,141 +1002,9 @@ leaflet:
 
 {{< leaflet t-tile-all-options >}}
 
-## Inline shortcode maps
-
-### Minimal inline — center + zoom
-
-```lua
-{{{< leaflet center="[48.86, 2.35]" zoom=14 >}}}
-```
-
-{{< leaflet center="[48.86, 2.35]" zoom=14 >}}
-
-### Inline with explicit height
-
-```lua
-{{{< leaflet center="[48.86, 2.35]" zoom=14 height="320px" >}}}
-```
-
-{{< leaflet center="[48.86, 2.35]" zoom=14 height="320px" >}}
-
-### Inline with passthrough options
-
-`scrollWheelZoom` and `zoomControl` passed inline.
-
-```lua
-{{{< leaflet center="[35.68, 139.69]" zoom=11 height="320px" scrollWheelZoom=false zoomControl=false >}}}
-```
-
-{{< leaflet center="[35.68, 139.69]" zoom=11 height="320px" scrollWheelZoom=false zoomControl=false >}}
-
-### Inline passthrough with string-valued options
-
-Checks that case-sensitive string values are preserved inline (for options that
-accept string forms in Leaflet).
-
-```lua
-{{{< leaflet center="[35.68, 139.69]" zoom=11 height="320px" scrollWheelZoom="center" touchZoom="center" doubleClickZoom="center" >}}}
-```
-
-{{< leaflet center="[35.68, 139.69]" zoom=11 height="320px" scrollWheelZoom="center" touchZoom="center" doubleClickZoom="center" >}}
-
-### Inline custom tile JSON
-
-Checks inline `tile` JSON object parsing.
-
-```lua
-{{{< leaflet center="[40.7128, -74.006]" zoom=11 height="320px" tile='{"url":"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png","attribution":"&copy; OpenStreetMap"}' >}}}
-```
-
-{{< leaflet center="[40.7128, -74.006]" zoom=11 height="320px" tile='{"url":"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png","attribution":"&copy; OpenStreetMap"}' >}}
-
-### Inline custom tile JSON (single-item array wrapper)
-
-Checks backward-compatible parsing of `tile` as a one-element JSON array.
-
-```lua
-{{{< leaflet center="[40.7128, -74.006]" zoom=11 height="320px" tile='[{"url":"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png","attribution":"&copy; OpenStreetMap"}]' >}}}
-```
-
-{{< leaflet center="[40.7128, -74.006]" zoom=11 height="320px" tile='[{"url":"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png","attribution":"&copy; OpenStreetMap"}]' >}}
-
-### Inline with JSON markers
-
-Markers are supplied as a JSON string.
-
-```lua
-{{{< leaflet center="[59.33, 18.07]" zoom=12 height="320px"
-    markers='[{"lat":59.33,"lon":18.07,"popup":"<b>Stockholm</b>","tooltip":"Stockholm"},{"lat":59.35,"lon":18.10,"popup":"Djurgården"},{"lat":59.31,"lon":18.05,"popup":"Södermalm"}]' >}}}
-```
-
-{{< leaflet center="[59.33, 18.07]" zoom=12 height="320px" markers='[{"lat":59.33,"lon":18.07,"popup":"<b>Stockholm</b>","tooltip":"Stockholm"},{"lat":59.35,"lon":18.10,"popup":"Djurgården"},{"lat":59.31,"lon":18.05,"popup":"Södermalm"}]' >}}
-
-### Inline with TSV markers (markers-file + separator)
-
-```lua
-{{{< leaflet center="[59.33, 18.07]" zoom=12 height="320px" markers-file="data/stockholm-markers.tsv" markers-sep="\t" >}}}
-```
-
-{{< leaflet center="[59.33, 18.07]" zoom=12 height="320px" markers-file="data/stockholm-markers.tsv" markers-sep="\t" >}}
-
-### Inline with CSV markers
-
-```lua
-{{{< leaflet center="[59.33, 18.07]" zoom=12 height="320px" markers-file="data/stockholm-markers.csv" >}}}
-```
-
-{{< leaflet center="[59.33, 18.07]" zoom=12 height="320px" markers-file="data/stockholm-markers.csv" >}}
-
-### Inline with semicolon-separated .txt markers
-
-```lua
-{{{< leaflet center="[59.33, 18.07]" zoom=12 height="320px" markers-file="data/stockholm-markers-semicolon.txt" markers-sep=";" >}}}
-```
-
-{{< leaflet center="[59.33, 18.07]" zoom=12 height="320px" markers-file="data/stockholm-markers-semicolon.txt" markers-sep=";" >}}
-
-### Multiple inline maps on the same page
-
-Each map must receive a unique HTML `id` and JS variable name.
-
-```lua
-{{{< leaflet center="[35.68, 139.69]" zoom=10 height="260px" >}}}
-{{{< leaflet center="[-33.87, 151.21]" zoom=11 height="260px" >}}}
-```
-
-{{< leaflet center="[35.68, 139.69]" zoom=10 height="260px" >}}
-
-{{< leaflet center="[-33.87, 151.21]" zoom=11 height="260px" >}}
-
-### Inline Font Awesome icons
-
-This checks inline JSON markers using Font Awesome classes.
-
-```lua
-{{{< leaflet center="[41.9028, 12.4964]" zoom=13 height="320px"
-  markers='[{"lat":41.9028,"lon":12.4964,"popup":"<b>Roman Forum</b>","icon":"fa-solid fa-landmark","icon-color":"#b04a2b","icon-size":20},{"lat":41.89,"lon":12.4922,"popup":"<b>Colosseum</b>","icon":"fa-solid fa-torii-gate","icon-color":"#5c6f7b","icon-size":20},{"lat":41.8986,"lon":12.4768,"popup":"<b>Piazza Navona</b>","icon":"fa-solid fa-tree","icon-color":"#2f7d32","icon-size":20}]' >}}}
-```
-
-{{< leaflet center="[41.9028, 12.4964]" zoom=13 height="320px" markers='[{"lat":41.9028,"lon":12.4964,"popup":"<b>Roman Forum</b>","icon":"fa-solid fa-landmark","icon-color":"#b04a2b","icon-size":20},{"lat":41.89,"lon":12.4922,"popup":"<b>Colosseum</b>","icon":"fa-solid fa-torii-gate","icon-color":"#5c6f7b","icon-size":20},{"lat":41.8986,"lon":12.4768,"popup":"<b>Piazza Navona</b>","icon":"fa-solid fa-tree","icon-color":"#2f7d32","icon-size":20}]' >}}
-
 ## Error handling
 
-All cases below **must not crash** Quarto rendering. The extension either emits a
-visible error notice or silently skips the offending input.
-
-### No arguments whatsoever
-
-With no `center` and no usable marker coordinates, the extension must report
-the error without crashing.
-
-```lua
-{{{< leaflet >}}}
-```
-
-**Expected:** visible error — `'center' is required`
-
-{{< leaflet >}}
+The cases below **must not crash** Quarto rendering. The extension either shows a visible error or skips the bad input and continues.
 
 ### Named label that does not exist in metadata
 
@@ -1155,85 +1012,9 @@ the error without crashing.
 {{{< leaflet no-such-map >}}}
 ```
 
-**Expected:** visible error — `map 'no-such-map' not found in metadata`
+**Expected:** visible error: `map 'no-such-map' not found in metadata`
 
 {{< leaflet no-such-map >}}
-
-### Invalid center — no brackets
-
-```lua
-{{{< leaflet center="51.505,-0.09" zoom=13 >}}}
-```
-
-**Expected:** visible error — `'center' is required` (no marker coordinates are available to derive it)
-
-{{< leaflet center="51.505,-0.09" zoom=13 >}}
-
-### Invalid center — only one coordinate
-
-```lua
-{{{< leaflet center="[51.505]" zoom=13 >}}}
-```
-
-**Expected:** visible error — `'center' is required` (no marker coordinates are available to derive it)
-
-{{< leaflet center="[51.505]" zoom=13 >}}
-
-### Invalid center — non-numeric values
-
-```lua
-{{{< leaflet center="[abc, xyz]" zoom=13 >}}}
-```
-
-**Expected:** visible error — `'center' is required` (no marker coordinates are available to derive it)
-
-{{< leaflet center="[abc, xyz]" zoom=13 >}}
-
-### Invalid center — empty brackets
-
-```lua
-{{{< leaflet center="[]" zoom=13 >}}}
-```
-
-**Expected:** visible error — `'center' is required` (no marker coordinates are available to derive it)
-
-{{< leaflet center="[]" zoom=13 >}}
-
-### Invalid center — too many coordinates
-
-```lua
-{{{< leaflet center="[51.5, -0.09, 100]" zoom=13 >}}}
-```
-
-**Expected:** visible error — `'center' is required` (parser requires exactly 2 values and no marker coordinates are available)
-
-{{< leaflet center="[51.5, -0.09, 100]" zoom=13 >}}
-
-### Zoom as non-numeric string
-
-`zoom` is invalid (`tonumber` returns nil); the shortcode falls back to `13`.
-
-```lua
-{{{< leaflet center="[51.505, -0.09]" zoom="very-high" height="300px" >}}}
-```
-
-**Expected:** map renders with zoom level `13`
-
-{{< leaflet center="[51.505, -0.09]" zoom="very-high" height="300px" >}}
-
-### Inline markers without center
-
-Center is derived from the midpoint of the bounding box of the marker coordinates.
-
-```lua
-{{< leaflet zoom=13 height="320px"
-  markers='[{"lat":41.9028,"lon":12.4964,"popup":"<b>Roman Forum</b>","icon":"fa-solid fa-landmark","icon-color":"#b04a2b","icon-size":20},{"lat":41.89,"lon":12.4922,"popup":"<b>Colosseum</b>","icon":"fa-solid fa-torii-gate","icon-color":"#5c6f7b","icon-size":20},{"lat":41.8986,"lon":12.4768,"popup":"<b>Piazza Navona</b>","icon":"fa-solid fa-tree","icon-color":"#2f7d32","icon-size":20}]' >}}
-```
-
-**Expected:** map renders and auto-centers on the marker centroid
-
-{{< leaflet zoom=13 height="320px"
-  markers='[{"lat":41.9028,"lon":12.4964,"popup":"<b>Roman Forum</b>","icon":"fa-solid fa-landmark","icon-color":"#b04a2b","icon-size":20},{"lat":41.89,"lon":12.4922,"popup":"<b>Colosseum</b>","icon":"fa-solid fa-torii-gate","icon-color":"#5c6f7b","icon-size":20},{"lat":41.8986,"lon":12.4768,"popup":"<b>Piazza Navona</b>","icon":"fa-solid fa-tree","icon-color":"#2f7d32","icon-size":20}]' >}}
 
 ### YAML markers without center or zoom
 
@@ -1250,41 +1031,6 @@ The shortcode derives `center` from the file coordinates and uses zoom `13`.
 **Expected:** map renders with TSV markers, auto-centered at zoom `13`
 
 {{< leaflet t-markers-file-auto-center >}}
-
-### Invalid JSON for inline markers
-
-Markers are silently dropped; the map still renders.
-
-```lua
-{{{< leaflet center="[51.505, -0.09]" zoom=13 height="300px" markers="not-json-at-all" >}}}
-```
-
-**Expected:** map renders without markers
-
-{{< leaflet center="[51.505, -0.09]" zoom=13 height="300px" markers="not-json-at-all" >}}
-
-### Inline markers JSON — wrong root type (not an array)
-
-```lua
-{{{< leaflet center="[51.505, -0.09]" zoom=13 height="300px" markers='{"lat":51.5,"lon":-0.1,"popup":"object not array"}' >}}}
-```
-
-**Expected:** map renders without markers (JSON object instead of array is ignored)
-
-{{< leaflet center="[51.505, -0.09]" zoom=13 height="300px" markers='{"lat":51.5,"lon":-0.1,"popup":"object not array"}' >}}
-
-### Inline marker with missing position in JSON array
-
-The marker without `position` is silently skipped; valid markers are added.
-
-```lua
-{{{< leaflet center="[51.505, -0.09]" zoom=13 height="300px"
-    markers='[{"popup":"no position"},{"lat":51.5,"lon":-0.1,"popup":"valid marker"}]' >}}}
-```
-
-**Expected:** map renders with one marker (lat 51.5, lon -0.1)
-
-{{< leaflet center="[51.505, -0.09]" zoom=13 height="300px" markers='[{"popup":"no position"},{"lat":51.5,"lon":-0.1,"popup":"valid marker"}]' >}}
 
 ### YAML map with bad marker entries mixed with valid ones
 
@@ -1306,33 +1052,6 @@ Uses the `t-tile-bool` YAML map where `tile: true` instead of a sub-object.
 
 {{< leaflet t-tile-bool >}}
 
-### Unknown / extra kwargs (passthrough)
-
-Unrecognised kwargs are forwarded to `L.map()` as options. Leaflet ignores
-unrecognised options, so no error should occur.
-
-```lua
-{{{< leaflet center="[51.505, -0.09]" zoom=13 height="280px" unknownOption="foo" anotherFake=42 >}}}
-```
-
-**Expected:** map renders normally (unknown options are ignored by Leaflet)
-
-{{< leaflet center="[51.505, -0.09]" zoom=13 height="280px" unknownOption="foo" anotherFake=42 >}}
-
-### Wrong separator for markers-file
-
-The file exists, but `markers-sep` is intentionally wrong.
-Rows should fail to parse into valid marker coordinates, while the map itself
-still renders without crashing.
-
-```lua
-{{{< leaflet center="[59.33, 18.07]" zoom=12 height="300px" markers-file="data/stockholm-markers-semicolon.txt" markers-sep="," >}}}
-```
-
-**Expected:** map renders, but no markers are added.
-
-{{< leaflet center="[59.33, 18.07]" zoom=12 height="300px" markers-file="data/stockholm-markers-semicolon.txt" markers-sep="," >}}
-
 ### Multiple positional args (not a valid named-label call)
 
 When more than one positional arg is given, the shortcode falls through to
@@ -1343,7 +1062,7 @@ argument because there are still no marker coordinates to derive it.
 {{{< leaflet t-basic extra-arg >}}}
 ```
 
-**Expected:** visible error — `'center' is required`
+**Expected:** visible error: `'center' is required`
 
 {{< leaflet t-basic extra-arg >}}
 
@@ -1357,6 +1076,6 @@ reports the error because there are no marker coordinates in kwargs.
 {{{< leaflet t-basic zoom=13 >}}}
 ```
 
-**Expected:** visible error — `'center' is required` (label is ignored; `center` kwarg and marker coordinates are absent)
+**Expected:** visible error: `'center' is required` (label is ignored; `center` kwarg and marker coordinates are absent)
 
 {{< leaflet t-basic zoom=13 >}}

@@ -1,0 +1,443 @@
+---
+title: Playground
+subtitle: Try out the extension options interactively
+format:
+  html:
+    page-layout: full
+    toc: false
+execute:
+  echo: false
+  warning: false
+  error: false
+resources:
+  - _extensions/leaflet/assets/images
+---
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="_extensions/leaflet/assets/leaflet.css">
+<link rel="stylesheet" href="_extensions/leaflet/quarto-leaflet.css">
+<script src="_extensions/leaflet/assets/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htl@0.3.1/dist/htl.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@observablehq/inputs@0.12/dist/inputs.min.js"></script>
+
+<style>
+.pg-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+
+.pg-controls,
+.pg-output {
+  min-width: 0;
+}
+
+/* Dark checkboxes and date pickers */
+.quarto-dark .pg-controls {
+  color-scheme: dark;
+}
+
+/* Labels sit above the inputs, so that long option names fit */
+.pg-controls form[class] {
+  flex-wrap: wrap;
+  width: 100%;
+  min-height: 0;
+  margin: 0 0 0.75rem;
+  font-family: inherit;
+}
+
+.pg-controls form[class] label {
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: var(--bs-body-color);
+}
+
+.pg-controls form[class] > label {
+  width: 100%;
+  margin: 0;
+  padding: 0 0 0.25rem;
+}
+
+/* Toggles have the checkbox first, then the name */
+.pg-controls form[class*="-toggle"] {
+  flex-flow: row-reverse nowrap;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.pg-controls form[class*="-toggle"] > label {
+  width: auto;
+  align-self: center;
+  padding: 0;
+}
+
+.pg-controls :is(select, textarea, input:is([type="text"], [type="number"], [type="date"])) {
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: var(--bs-body-color);
+  background-color: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-sm);
+  padding: 0.25rem 0.5rem;
+}
+
+.pg-controls :is(select, textarea, input:is([type="text"], [type="number"], [type="date"])):focus {
+  border-color: var(--bs-primary);
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.25);
+}
+
+.pg-controls :is(input[type="checkbox"], input[type="radio"]) {
+  flex-shrink: 0;
+  accent-color: var(--bs-primary);
+}
+
+.pg-controls input[type="range"] {
+  appearance: none;
+  height: 1rem;
+  background: transparent;
+}
+
+.pg-controls input[type="range"]::-webkit-slider-runnable-track {
+  height: 0.5rem;
+  background: var(--bs-border-color);
+  border-radius: 1rem;
+}
+
+.pg-controls input[type="range"]::-moz-range-track {
+  height: 0.5rem;
+  background: var(--bs-border-color);
+  border-radius: 1rem;
+}
+
+.pg-controls input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: -0.25rem;
+  background: var(--bs-primary);
+  border-radius: 1rem;
+}
+
+.pg-controls input[type="range"]::-moz-range-thumb {
+  width: 1rem;
+  height: 1rem;
+  background: var(--bs-primary);
+  border: 0;
+  border-radius: 1rem;
+}
+
+.icon-options {
+  display: none;
+}
+
+.form-note {
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+  margin: 0.5rem 0 1.25rem;
+}
+
+.snippet {
+  max-height: 20rem;
+  margin-top: 0.75rem;
+  overflow: auto;
+}
+
+@media (min-width: 992px) {
+  .pg-grid {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+
+  /* Stays below the navbar and scrolls on its own */
+  .pg-controls {
+    position: sticky;
+    top: 4.75rem;
+    align-self: start;
+    max-height: calc(100vh - 5.5rem);
+    /* Room for the scrollbar and the outline of the selected input */
+    margin-left: -0.25rem;
+    padding: 0 0.5rem 0.25rem 0.25rem;
+    overflow: auto;
+  }
+}
+</style>
+
+::: {.pg-grid}
+::: {.pg-controls}
+```{ojs}
+Inputs = window.Inputs
+```
+
+```{ojs}
+viewof centerText = Inputs.text({
+  label: "center (latitude, longitude)",
+  value: "48.8584, 2.2945"
+})
+
+viewof zoom = Inputs.range([1, 18], {
+  label: "zoom",
+  value: 13,
+  step: 1
+})
+
+viewof heightPx = Inputs.range([200, 800], {
+  label: "height (px)",
+  value: 460,
+  step: 20
+})
+```
+
+```{ojs}
+viewof tileName = Inputs.select(["OpenStreetMap", "Esri dark"], {
+  label: "tile",
+  value: "OpenStreetMap"
+})
+```
+
+```{ojs}
+viewof showMarker = Inputs.toggle({
+  label: "Add a marker",
+  value: true
+})
+
+viewof markerText = Inputs.text({
+  label: "position (latitude, longitude)",
+  value: "48.8584, 2.2945"
+})
+
+viewof popup = Inputs.text({
+  label: "popup (text or HTML)",
+  value: "<b>Eiffel Tower</b>"
+})
+
+viewof tooltip = Inputs.text({
+  label: "tooltip",
+  value: "Eiffel Tower"
+})
+
+viewof icon = Inputs.select(new Map([
+  ["Default marker", ""],
+  ["House", "fa-solid fa-house"],
+  ["Star", "fa-solid fa-star"],
+  ["Heart", "fa-solid fa-heart"],
+  ["Tree", "fa-solid fa-tree"],
+  ["Landmark", "fa-solid fa-landmark"],
+  ["Church", "fa-solid fa-church"],
+  ["Camera", "fa-solid fa-camera"],
+  ["Coffee", "fa-solid fa-mug-hot"],
+  ["Train", "fa-solid fa-train"]
+]), {
+  label: "icon",
+  value: ""
+})
+```
+
+::: {.icon-options}
+
+```{ojs}
+viewof iconColor = Inputs.color({
+  label: "icon-color",
+  value: "#0f766e"
+})
+
+viewof iconSize = Inputs.range([8, 40], {
+  label: "icon-size",
+  value: 14,
+  step: 1
+})
+```
+
+:::
+
+```{ojs}
+viewof codeMode = Inputs.radio(["YAML", "Inline"], {
+  label: "Show the code as",
+  value: "YAML"
+})
+```
+
+```{ojs}
+iconToggle = {
+  const options = document.querySelector(".icon-options")
+  if (options) options.style.display = icon ? "block" : "none"
+  return icon
+}
+```
+:::
+
+::: {.pg-output}
+<div id="map-frame">
+<div id="map-mount" class="quarto-leaflet-map" style="height: 460px;"></div>
+</div>
+
+```{ojs}
+mapNote = {
+  const note = document.createElement("p")
+  note.className = "form-note"
+  const messages = []
+  if (!center) {
+    messages.push(centerText.trim() ? "The center must be a latitude and a longitude, such as 48.8584, 2.2945." : "No center is set.")
+    messages.push(marker ? "The map is centered on the marker instead." : "The shortcode needs a center or a marker.")
+  }
+  if (showMarker && !marker) messages.push("The marker needs a latitude and a longitude, such as 48.8584, 2.2945.")
+  note.textContent = messages.join(" ") || "Dragging and zooming the map doesn't change the code."
+  return note
+}
+```
+
+<h2 class="fs-5">Code</h2>
+
+```{ojs}
+snippetText = {
+  const open = "{{" + "<", close = ">" + "}}"
+  const quote = (value) => typeof value === "string" ? JSON.stringify(value) : String(value)
+  const pair = (values) => `[${values.join(", ")}]`
+
+  if (codeMode === "Inline") {
+    // An apostrophe would end the quoted JSON
+    const json = (value) => `'${JSON.stringify(value).replace(/'/g, "&#39;")}'`
+    const parts = []
+    if (center) parts.push(`center="${pair(center)}"`)
+    parts.push(`zoom=${zoom}`, `height="${heightPx}px"`)
+    if (tile) parts.push(`tile=${json(tile)}`)
+    if (marker) parts.push(`markers=${json([marker])}`)
+    return `${open} leaflet ${parts.join(" ")} ${close}`
+  }
+
+  const lines = ["---", "leaflet:", "  map-1:"]
+  if (center) lines.push(`    center: ${pair(center)}`)
+  lines.push(`    zoom: ${zoom}`, `    height: "${heightPx}px"`)
+  if (tile) {
+    lines.push("    tile:")
+    Object.entries(tile).forEach(([name, value]) => lines.push(`      ${name}: ${quote(value)}`))
+  }
+  if (marker) {
+    lines.push("    markers:")
+    Object.entries(marker).forEach(([name, value], i) => lines.push(`      ${i ? "  " : "- "}${name}: ${quote(value)}`))
+  }
+  lines.push("---", "", `${open} leaflet map-1 ${close}`)
+  return lines.join("\n")
+}
+
+snippet = {
+  const pre = document.createElement("pre")
+  pre.className = "snippet"
+  const code = document.createElement("code")
+  code.textContent = snippetText
+  pre.appendChild(code)
+  const button = document.createElement("button")
+  button.className = "btn btn-sm btn-outline-primary"
+  button.textContent = "Copy"
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(snippetText)
+      button.textContent = "Copied"
+    } catch (e) {
+      button.textContent = "Copy failed"
+    }
+    setTimeout(() => (button.textContent = "Copy"), 1500)
+  }
+  const wrap = document.createElement("div")
+  wrap.append(button, pre)
+  return wrap
+}
+```
+
+The playground imitates the HTML output. See [Usage](usage.qmd) for more examples, such as several markers, markers from a file and image icons.
+
+```{ojs}
+parsePosition = (text) => {
+  const parts = text.replace(/[\[\]]/g, "").split(",").map((part) => part.trim())
+  if (parts.length !== 2 || parts.includes("")) return null
+  const [lat, lon] = parts.map(Number)
+  return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? [lat, lon] : null
+}
+```
+
+```{ojs}
+center = parsePosition(centerText)
+```
+
+```{ojs}
+tile = tileName === "Esri dark" ? {
+  url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+  attribution: "Tiles &copy; Esri",
+  maxZoom: 18,
+  maxNativeZoom: 16
+} : null
+```
+
+```{ojs}
+marker = {
+  const position = showMarker ? parsePosition(markerText) : null
+  if (!position) return null
+  const result = {lat: position[0], lon: position[1]}
+  if (popup) result.popup = popup
+  if (tooltip) result.tooltip = tooltip
+  if (icon) Object.assign(result, {icon, "icon-color": iconColor, "icon-size": iconSize})
+  return result
+}
+```
+
+```{ojs}
+// The map is created once, and the cells below only change what is needed
+leafletMap = {
+  const L = window.L
+  L.Icon.Default.imagePath = "_extensions/leaflet/assets/images/"
+  const map = L.map("map-mount", {center: [48.8584, 2.2945], zoom: 13})
+  invalidation.then(() => map.remove())
+  return map
+}
+```
+
+```{ojs}
+updateHeight = {
+  document.querySelector("#map-mount").style.height = `${heightPx}px`
+  leafletMap.invalidateSize()
+}
+```
+
+```{ojs}
+updateView = {
+  const target = center || (marker ? [marker.lat, marker.lon] : null)
+  if (target) leafletMap.setView(target, zoom)
+}
+```
+
+```{ojs}
+updateTiles = {
+  const {url, ...options} = tile || {
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }
+  const layer = window.L.tileLayer(url, options).addTo(leafletMap)
+  invalidation.then(() => layer.remove())
+}
+```
+
+```{ojs}
+updateMarker = {
+  if (!marker) return
+  const L = window.L
+  const options = {}, popupOptions = {}, tooltipOptions = {}
+  if (marker.icon) {
+    // Same sizes as in the extension
+    const size = marker["icon-size"]
+    const pin = Math.max(Math.ceil((size + 8) / 0.6), size + 10)
+    const element = document.createElement("span")
+    element.className = "quarto-leaflet-icon-pin"
+    element.style.cssText = `--ql-icon-size:${size}px;--ql-pin-size:${pin}px;--ql-pin-color:${marker["icon-color"]};`
+    element.innerHTML = `<i class="fa-solid fa-location-pin quarto-leaflet-icon-pin-bg" aria-hidden="true"></i><i class="${marker.icon} quarto-leaflet-icon-glyph" aria-hidden="true"></i>`
+    options.icon = L.divIcon({html: element, className: "leaflet-div-icon-custom", iconSize: [pin, pin], iconAnchor: [Math.floor(pin / 2), pin]})
+    popupOptions.offset = [0, -pin]
+    tooltipOptions.offset = [Math.ceil(pin / 2), -Math.ceil(pin / 2)]
+  }
+  const layer = L.marker([marker.lat, marker.lon], options).addTo(leafletMap)
+  if (marker.popup) layer.bindPopup(marker.popup, popupOptions)
+  if (marker.tooltip) layer.bindTooltip(marker.tooltip, tooltipOptions)
+  invalidation.then(() => layer.remove())
+}
+```
+
+:::
+:::
