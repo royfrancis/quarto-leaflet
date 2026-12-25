@@ -1,6 +1,6 @@
 title: Leaflet
 author: Roy Francis
-version: 1.0.0
+version: 1.0.1
 quarto-required: ">=1.4.0"
 contributes:
   shortcodes:

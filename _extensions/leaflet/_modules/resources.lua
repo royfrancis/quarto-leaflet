@@ -21,7 +21,7 @@ function M.add_once()
 
   quarto.doc.add_html_dependency({
     name = "quarto-leaflet",
-    version = "1.0.0",
+    version = "1.0.1",
     resources = {
       { path = "assets/images/marker-icon.png", name = "images/marker-icon.png" },
       { path = "assets/images/marker-icon-2x.png", name = "images/marker-icon-2x.png" },
