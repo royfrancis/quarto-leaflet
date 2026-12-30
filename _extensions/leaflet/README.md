@@ -22,7 +22,7 @@ The `leaflet` shortcode renders interactive Leaflet maps for HTML and revealjs o
 
 - `assets/leaflet.js`, `assets/leaflet.css`: bundled Leaflet assets.
 - `assets/images/*`: Leaflet marker and layer control images.
-- `quarto-leaflet.css`: extension-specific map/icon styles.
+- `quarto-leaflet.css`: extension-specific map/icon styles, and light/dark colors taken from the Bootstrap or revealjs theme.
 
 ## Notes
 

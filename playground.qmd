@@ -410,6 +410,8 @@ updateTiles = {
     url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   }
+  // Only the default tiles are recolored in dark mode, as in the extension
+  document.querySelector("#map-mount").classList.toggle("quarto-leaflet-default-tiles", !tile)
   const layer = window.L.tileLayer(url, options).addTo(leafletMap)
   invalidation.then(() => layer.remove())
 }

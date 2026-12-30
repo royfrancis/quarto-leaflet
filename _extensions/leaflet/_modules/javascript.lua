@@ -92,16 +92,19 @@ function M.build(map_id, map_var, cfg)
           else
             local sz = m.icon_size or 14
             local color = m.icon_color or "currentColor"
+            -- A pin in the text color can be light or dark, so its glyph takes the background color
+            local glyph_style = m.icon_color and "" or "--ql-glyph-color:var(--ql-bg);"
             local pin_padding = 4
             local pin_head_ratio = 0.6
             local pin_size = math.max(math.ceil((sz + 2 * pin_padding) / pin_head_ratio), sz + 10)
             local ax = m.icon_anchor and m.icon_anchor[1] or math.floor(pin_size / 2)
             local ay = m.icon_anchor and m.icon_anchor[2] or pin_size
             local html = string.format(
-              '<span class="quarto-leaflet-icon-pin" style="--ql-icon-size:%dpx;--ql-pin-size:%dpx;--ql-pin-color:%s;"><i class="fa-solid fa-location-pin quarto-leaflet-icon-pin-bg" aria-hidden="true"></i><i class="%s quarto-leaflet-icon-glyph" aria-hidden="true"></i></span>',
+              '<span class="quarto-leaflet-icon-pin" style="--ql-icon-size:%dpx;--ql-pin-size:%dpx;--ql-pin-color:%s;%s"><i class="fa-solid fa-location-pin quarto-leaflet-icon-pin-bg" aria-hidden="true"></i><i class="%s quarto-leaflet-icon-glyph" aria-hidden="true"></i></span>',
               sz,
               pin_size,
               color,
+              glyph_style,
               ic
             )
             table.insert(out, string.format(

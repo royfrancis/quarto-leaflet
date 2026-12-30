@@ -23,6 +23,7 @@ leaflet:
 - Markers from YAML metadata, inline JSON or text files
 - Configuration in YAML metadata or inline shortcode arguments
 - Leaflet map and tile options passed straight through
+- Light and dark mode, with colors from the Quarto brand or theme
 
 ## Install
 

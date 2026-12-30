@@ -1,8 +1,105 @@
+/* Colors follow the Bootstrap or revealjs theme, including Quarto brand light and dark modes.
+   Zero specificity lets any user rule override these variables */
+:where(.quarto-leaflet-map) {
+  --ql-bg: var(--bs-body-bg, var(--r-background-color, #fff));
+  --ql-fg: var(--bs-body-color, var(--r-main-color, #333));
+  --ql-link: var(--bs-link-color, var(--r-link-color, #0078a8));
+  --ql-border: color-mix(in srgb, var(--ql-fg) 20%, transparent);
+  --ql-hover-bg: color-mix(in srgb, var(--ql-bg) 90%, var(--ql-fg));
+  --ql-muted: color-mix(in srgb, var(--ql-bg) 40%, var(--ql-fg));
+}
+
+/* The default tiles have no dark version, so they are recolored in dark mode.
+   HTML pages with a single dark theme have no dark body class, only a dark stylesheet link */
+:where(
+  .quarto-dark .quarto-leaflet-default-tiles,
+  :root:has(#quarto-bootstrap[data-mode="dark"]:not(.quarto-color-scheme, .quarto-color-scheme-extra)) .quarto-leaflet-default-tiles
+) {
+  --ql-tile-filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
+}
+
 /* quarto-leaflet: map container styles */
 .quarto-leaflet-map {
   width: 100%;
   min-height: 200px;
   z-index: 1;
+}
+
+.quarto-leaflet-map.leaflet-container {
+  background: color-mix(in srgb, var(--ql-bg) 87%, var(--ql-fg));
+  color: var(--ql-fg);
+}
+
+.quarto-leaflet-map .leaflet-tile-pane {
+  filter: var(--ql-tile-filter, none);
+}
+
+.quarto-leaflet-map a {
+  color: var(--ql-link);
+}
+
+/* Zoom buttons */
+.quarto-leaflet-map .leaflet-bar {
+  border-color: var(--ql-border);
+}
+
+.quarto-leaflet-map .leaflet-bar a {
+  background-color: var(--ql-bg);
+  border-bottom-color: var(--ql-border);
+  color: var(--ql-fg);
+}
+
+.quarto-leaflet-map .leaflet-bar a:hover,
+.quarto-leaflet-map .leaflet-bar a:focus {
+  background-color: var(--ql-hover-bg);
+}
+
+.quarto-leaflet-map .leaflet-bar a.leaflet-disabled {
+  background-color: var(--ql-hover-bg);
+  color: color-mix(in srgb, var(--ql-bg) 65%, var(--ql-fg));
+}
+
+.quarto-leaflet-map .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--ql-bg) 80%, transparent);
+  color: var(--ql-fg);
+}
+
+/* Popups and tooltips */
+.quarto-leaflet-map .leaflet-popup-content-wrapper,
+.quarto-leaflet-map .leaflet-popup-tip {
+  background: var(--ql-bg);
+  color: var(--ql-fg);
+}
+
+.quarto-leaflet-map a.leaflet-popup-close-button {
+  color: var(--ql-muted);
+}
+
+.quarto-leaflet-map a.leaflet-popup-close-button:hover,
+.quarto-leaflet-map a.leaflet-popup-close-button:focus {
+  color: var(--ql-fg);
+}
+
+.quarto-leaflet-map .leaflet-tooltip {
+  background-color: var(--ql-bg);
+  border-color: var(--ql-bg);
+  color: var(--ql-fg);
+}
+
+.quarto-leaflet-map .leaflet-tooltip-top::before {
+  border-top-color: var(--ql-bg);
+}
+
+.quarto-leaflet-map .leaflet-tooltip-bottom::before {
+  border-bottom-color: var(--ql-bg);
+}
+
+.quarto-leaflet-map .leaflet-tooltip-left::before {
+  border-left-color: var(--ql-bg);
+}
+
+.quarto-leaflet-map .leaflet-tooltip-right::before {
+  border-right-color: var(--ql-bg);
 }
 
 /* Remove default L.divIcon background/border for icon font markers */
@@ -40,20 +137,12 @@
   transform: translate(-50%, -50%);
   width: max-content;
   font-size: var(--ql-icon-size, 14px);
-  color: #fff;
+  color: var(--ql-glyph-color, #fff);
   line-height: 1;
 }
 
-/* revealjs themes can make controls transparent; enforce readable UI */
-.reveal .leaflet-container .leaflet-bar a,
-.reveal .leaflet-container .leaflet-control-layers-toggle {
-  background-color: rgba(255, 255, 255, 0.96);
-  color: #1b1b1b;
-  border-bottom: 1px solid #bdbdbd;
-}
-
-.reveal .leaflet-container .leaflet-control-layers,
-.reveal .leaflet-container .leaflet-control-attribution {
+/* revealjs themes can make the layers control transparent; enforce readable UI */
+.reveal .leaflet-container .leaflet-control-layers {
   background: rgba(255, 255, 255, 0.9);
   color: #1b1b1b;
 }

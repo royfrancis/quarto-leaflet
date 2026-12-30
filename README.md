@@ -12,6 +12,7 @@ A Quarto extension to add interactive Leaflet maps to HTML and RevealJS document
 - Markers from YAML metadata, inline JSON or text files
 - Configuration in YAML metadata or inline shortcode arguments
 - Leaflet map and tile options passed straight through
+- Light and dark mode, with colors from the Quarto brand or theme
 
 ## Install
 
@@ -147,6 +148,54 @@ leaflet:
       maxZoom: 16
 ```
 
+### Dark mode
+
+Zoom buttons, popups, tooltips, links and attribution take their colors from the page theme. This works with [brand.yml](https://quarto.org/docs/authoring/brand.html), Bootstrap themes and RevealJS themes, and maps follow the light and dark switch without a reload.
+
+```yaml
+---
+brand:
+  color:
+    background:
+      light: "#ffffff"
+      dark: "#181e25"
+    foreground:
+      light: "#1e293b"
+      dark: "#e2e8f0"
+    primary:
+      light: "#0f766e"
+      dark: "#2dd4bf"
+---
+```
+
+- Light and dark colors in one brand, as above, need Quarto 1.8 or later
+- RevealJS has no light and dark switch, so use `brand-mode: dark` under `revealjs` for the dark brand
+- The default OpenStreetMap tiles are recolored with a CSS filter in dark mode
+- Custom tiles set with `tile.url` keep their original colors in both modes
+- Icon markers without `icon-color` use the text color for the pin and the background color for the glyph
+
+Set these CSS variables on `.quarto-leaflet-map` to change the result:
+
+| Variable | Default | Description |
+|---|---|---|
+| `--ql-bg` | theme background | Background of buttons, popups, tooltips and attribution |
+| `--ql-fg` | theme text color | Text and button symbols |
+| `--ql-link` | theme link color | Links in popups and attribution |
+| `--ql-tile-filter` | dark mode filter for default tiles, otherwise none | [CSS filter](https://developer.mozilla.org/en-US/docs/Web/CSS/filter) applied to the tiles |
+
+```css
+/* Keep the original tile colors in dark mode */
+.quarto-leaflet-map {
+  --ql-tile-filter: none;
+}
+
+/* Darken all tiles in dark mode, including custom tiles.
+   Leave out .quarto-dark on HTML pages with a single dark theme */
+.quarto-dark .quarto-leaflet-map {
+  --ql-tile-filter: invert(1) hue-rotate(180deg);
+}
+```
+
 For more examples, see the [documentation](https://royfrancis.github.io/quarto-leaflet/usage.html) and the [playground](https://royfrancis.github.io/quarto-leaflet/playground.html).
 
 ## Options
@@ -253,8 +302,8 @@ Any additional scalar tile template variables are also forwarded. For example, i
 | `popup` | none | HTML content shown in a popup |
 | `tooltip` | none | Text shown as a tooltip |
 | `icon` | *(default marker)* | [Font Awesome v6 class](https://fontawesome.com/v6/search), or sub-object `{url, size, anchor}` for a custom image |
-| `icon-color` | `"currentColor"` | Color of the location-pin background icon behind icon-font markers; the glyph itself is rendered in white |
-| `icon-size` | `14` | Base size in pixels for icon-font markers; scales both the white glyph and its location-pin background |
+| `icon-color` | `"currentColor"` | Color of the location-pin background icon behind icon-font markers; the glyph is white, or the theme background color when `icon-color` is not set |
+| `icon-size` | `14` | Base size in pixels for icon-font markers; scales both the glyph and its location-pin background |
 | `icon-anchor` | *(auto)* | `[x, y]` pixel anchor override |
 
 ## Limitations

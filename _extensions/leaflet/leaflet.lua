@@ -80,9 +80,14 @@ local function render_leaflet(args, kwargs, meta)
 
   local height = cfg.height or "400px"
   local width = cfg.width or "100%"
+  local class = "quarto-leaflet-map"
+  if not (cfg.tile and cfg.tile.url) then
+    class = class .. " quarto-leaflet-default-tiles"
+  end
   local div = string.format(
-    '<div id="%s" class="quarto-leaflet-map" style="height: %s; width: %s;"></div>',
+    '<div id="%s" class="%s" style="height: %s; width: %s;"></div>',
     map_id,
+    class,
     height,
     width
   )
