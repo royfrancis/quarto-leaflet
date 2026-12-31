@@ -2,6 +2,7 @@
 **/*.quarto_ipynb
 /docs/
 *_files/
+_site
 /*.html
 /*.pdf
 /*.docx
@@ -9,5 +10,4 @@
 .luarc.json
 .claude/
 TODO.md
-/_extensions/kelp/
 /_extensions/royfrancis/
